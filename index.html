@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EstateVista – Find Your Dream Home</title>
+  <style>
+    :root {
+      --primary: #1a3c5e;
+      --accent:  #e07b39;
+      --light:   #f5f7fa;
+      --card-bg: #ffffff;
+      --text:    #333344;
+      --muted:   #7a8899;
+      --radius:  12px;
+      --shadow:  0 4px 20px rgba(0,0,0,.10);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',sans-serif;color:var(--text);background:var(--light);}
+
+    /* ── NAV ── */
+    nav{display:flex;align-items:center;justify-content:space-between;
+        padding:18px 60px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.07);
+        position:sticky;top:0;z-index:100;}
+    .logo{font-size:1.5rem;font-weight:800;color:var(--primary);}
+    .logo span{color:var(--accent);}
+    .nav-links a{margin-left:28px;text-decoration:none;color:var(--text);font-weight:500;transition:.2s;}
+    .nav-links a:hover{color:var(--accent);}
+    .nav-links .btn-nav{background:var(--accent);color:#fff;padding:8px 20px;
+        border-radius:8px;}
+    .nav-links .btn-nav:hover{background:#c96a28;color:#fff;}
+
+    /* ── HERO ── */
+    .hero{background:linear-gradient(135deg,#1a3c5e 0%,#2e6499 100%);
+          color:#fff;padding:100px 60px 80px;text-align:center;}
+    .hero h1{font-size:3rem;font-weight:800;line-height:1.2;margin-bottom:16px;}
+    .hero p{font-size:1.15rem;opacity:.85;margin-bottom:40px;}
+    .search-box{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+                background:rgba(255,255,255,.13);backdrop-filter:blur(8px);
+                padding:20px 28px;border-radius:var(--radius);max-width:860px;margin:0 auto;}
+    .search-box select,.search-box input{
+        padding:12px 16px;border:none;border-radius:8px;font-size:.95rem;
+        background:#fff;color:var(--text);outline:none;flex:1;min-width:160px;}
+    .search-box button{padding:12px 32px;background:var(--accent);color:#fff;
+        border:none;border-radius:8px;font-size:1rem;font-weight:700;
+        cursor:pointer;transition:.2s;white-space:nowrap;}
+    .search-box button:hover{background:#c96a28;}
+
+    /* ── STATS ── */
+    .stats{display:flex;justify-content:center;gap:60px;padding:50px 60px;
+           background:#fff;flex-wrap:wrap;}
+    .stat{text-align:center;}
+    .stat h2{font-size:2.2rem;font-weight:800;color:var(--accent);}
+    .stat p{color:var(--muted);font-size:.95rem;margin-top:4px;}
+
+    /* ── SECTION HEADER ── */
+    .section-header{text-align:center;padding:60px 60px 30px;}
+    .section-header h2{font-size:2rem;font-weight:800;color:var(--primary);}
+    .section-header p{color:var(--muted);margin-top:8px;}
+
+    /* ── FILTER BAR ── */
+    .filter-bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+                padding:0 60px 30px;}
+    .filter-btn{padding:9px 22px;border:2px solid #ddd;border-radius:30px;
+        background:#fff;color:var(--text);font-size:.9rem;cursor:pointer;
+        transition:.2s;font-weight:500;}
+    .filter-btn:hover,.filter-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+    .filter-select{padding:9px 16px;border:2px solid #ddd;border-radius:30px;
+        background:#fff;color:var(--text);font-size:.9rem;cursor:pointer;outline:none;}
+
+    /* ── PROPERTY GRID ── */
+    .properties-grid{display:grid;
+        grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+        gap:28px;padding:0 60px 60px;}
+    .property-card{background:var(--card-bg);border-radius:var(--radius);
+        box-shadow:var(--shadow);overflow:hidden;transition:.25s;cursor:pointer;}
+    .property-card:hover{transform:translateY(-6px);box-shadow:0 8px 30px rgba(0,0,0,.15);}
+    .card-img{position:relative;height:210px;overflow:hidden;}
+    .card-img img{width:100%;height:100%;object-fit:cover;transition:.4s;}
+    .property-card:hover .card-img img{transform:scale(1.06);}
+    .badge{position:absolute;top:14px;left:14px;padding:5px 12px;
+           border-radius:30px;font-size:.76rem;font-weight:700;
+           text-transform:uppercase;letter-spacing:.5px;}
+    .badge-sale{background:#e07b39;color:#fff;}
+    .badge-rent{background:#2e6499;color:#fff;}
+    .badge-new{position:absolute;top:14px;right:14px;background:#27ae60;
+               color:#fff;padding:5px 12px;border-radius:30px;
+               font-size:.76rem;font-weight:700;}
+    .fav-btn{position:absolute;bottom:12px;right:12px;background:rgba(255,255,255,.9);
+             border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;
+             font-size:1rem;display:flex;align-items:center;justify-content:center;
+             transition:.2s;}
+    .fav-btn:hover{background:#fff;transform:scale(1.1);}
+    .fav-btn.liked{color:#e74c3c;}
+    .card-body{padding:18px 20px 20px;}
+    .price{font-size:1.35rem;font-weight:800;color:var(--primary);}
+    .price span{font-size:.85rem;font-weight:400;color:var(--muted);}
+    .card-title{font-size:1rem;font-weight:600;margin:6px 0 4px;}
+    .card-location{color:var(--muted);font-size:.88rem;display:flex;align-items:center;gap:4px;}
+    .card-features{display:flex;gap:16px;margin-top:14px;padding-top:14px;
+                   border-top:1px solid #eee;color:var(--muted);font-size:.87rem;}
+    .feature{display:flex;align-items:center;gap:5px;}
+
+    /* ── MODAL ── */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
+             z-index:200;align-items:center;justify-content:center;padding:20px;}
+    .overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:16px;max-width:820px;width:100%;
+           max-height:90vh;overflow-y:auto;position:relative;}
+    .modal-close{position:sticky;top:0;float:right;margin:10px 10px 0;
+                 background:var(--primary);color:#fff;border:none;
+                 border-radius:50%;width:36px;height:36px;font-size:1.1rem;
+                 cursor:pointer;z-index:10;}
+    .modal-img{width:100%;height:340px;object-fit:cover;border-radius:16px 16px 0 0;}
+    .modal-body{padding:28px 32px 36px;}
+    .modal-price{font-size:2rem;font-weight:800;color:var(--primary);}
+    .modal-title{font-size:1.3rem;font-weight:700;margin:8px 0 4px;}
+    .modal-loc{color:var(--muted);display:flex;align-items:center;gap:5px;margin-bottom:18px;}
+    .modal-features{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:20px;}
+    .modal-feat{display:flex;align-items:center;gap:6px;font-size:.95rem;}
+    .modal-desc{color:#555;line-height:1.7;margin-bottom:24px;}
+    .modal-contact{display:flex;gap:12px;flex-wrap:wrap;}
+    .btn-primary{background:var(--primary);color:#fff;border:none;padding:12px 28px;
+        border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;transition:.2s;}
+    .btn-primary:hover{background:#16324f;}
+    .btn-accent{background:var(--accent);color:#fff;border:none;padding:12px 28px;
+        border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;transition:.2s;}
+    .btn-accent:hover{background:#c96a28;}
+
+    /* ── AGENTS ── */
+    .agents{background:#fff;padding:60px;}
+    .agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+                 gap:24px;margin-top:10px;}
+    .agent-card{text-align:center;background:var(--light);border-radius:var(--radius);
+                padding:28px 20px;transition:.2s;}
+    .agent-card:hover{box-shadow:var(--shadow);transform:translateY(-4px);}
+    .agent-avatar{width:80px;height:80px;border-radius:50%;object-fit:cover;
+                  margin:0 auto 14px;border:3px solid var(--accent);}
+    .agent-name{font-weight:700;font-size:1rem;}
+    .agent-title{color:var(--muted);font-size:.85rem;margin:4px 0 10px;}
+    .agent-listings{font-size:.82rem;color:var(--accent);font-weight:600;}
+
+    /* ── NEWSLETTER ── */
+    .newsletter{background:linear-gradient(135deg,#1a3c5e,#2e6499);
+                color:#fff;text-align:center;padding:70px 60px;}
+    .newsletter h2{font-size:2rem;font-weight:800;margin-bottom:12px;}
+    .newsletter p{opacity:.85;margin-bottom:28px;}
+    .newsletter-form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+    .newsletter-form input{padding:13px 20px;border:none;border-radius:8px;
+        width:300px;font-size:.95rem;outline:none;}
+    .newsletter-form button{padding:13px 30px;background:var(--accent);color:#fff;
+        border:none;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s;}
+    .newsletter-form button:hover{background:#c96a28;}
+
+    /* ── FOOTER ── */
+    footer{background:#0f2336;color:#aab8c8;padding:50px 60px 30px;
+           display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;}
+    footer h3{color:#fff;font-size:1rem;margin-bottom:14px;}
+    footer p,footer a{font-size:.9rem;line-height:1.8;color:#aab8c8;text-decoration:none;}
+    footer a:hover{color:var(--accent);}
+    .footer-brand{font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:10px;}
+    .footer-brand span{color:var(--accent);}
+    .footer-bottom{background:#0a1a28;color:#667788;text-align:center;
+                   padding:16px 60px;font-size:.85rem;}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:30px;right:30px;background:var(--primary);color:#fff;
+           padding:12px 22px;border-radius:8px;font-size:.92rem;z-index:500;
+           opacity:0;transform:translateY(20px);transition:.3s;pointer-events:none;}
+    .toast.show{opacity:1;transform:translateY(0);}
+
+    /* ── BEDS/BATHS FILTER ROW ── */
+    .filter-bar-secondary{display:flex;align-items:center;gap:10px;
+        flex-wrap:wrap;justify-content:center;padding:0 60px 24px;}
+    .filter-label{font-weight:600;font-size:.88rem;color:var(--muted);
+        white-space:nowrap;}
+    .filter-btn-clear{border-color:#e74c3c!important;color:#e74c3c!important;}
+    .filter-btn-clear:hover{background:#e74c3c!important;color:#fff!important;
+        border-color:#e74c3c!important;}
+    .filter-badge{display:inline-flex;align-items:center;gap:6px;
+        background:var(--primary);color:#fff;border-radius:30px;
+        padding:4px 14px;font-size:.82rem;font-weight:600;margin-left:6px;}
+    .filter-badge button{background:none;border:none;color:#fff;
+        cursor:pointer;font-size:.9rem;line-height:1;padding:0;}
+
+    /* No results */
+    .no-results{text-align:center;padding:60px;color:var(--muted);
+                grid-column:1/-1;font-size:1.1rem;}
+
+    @media(max-width:768px){
+      nav{padding:14px 20px;}
+      .nav-links{display:none;}
+      .hero{padding:60px 20px 50px;}
+      .hero h1{font-size:2rem;}
+      .properties-grid,.filter-bar,.stats,.agents{padding:0 20px 40px;}
+      .section-header{padding:40px 20px 20px;}
+      footer{grid-template-columns:1fr;padding:40px 20px 20px;}
+      .newsletter{padding:50px 20px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Estate<span>Vista</span></div>
+  <div class="nav-links">
+    <a href="#listings">Buy</a>
+    <a href="#listings">Rent</a>
+    <a href="#agents">Agents</a>
+    <a href="#newsletter">Contact</a>
+    <a href="#" class="btn-nav">List Property</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Find Your Perfect<br>Dream Home</h1>
+  <p>Explore thousands of properties for sale and rent across the country.</p>
+  <div class="search-box">
+    <select id="heroType">
+      <option value="">All Types</option>
+      <option value="House">House</option>
+      <option value="Apartment">Apartment</option>
+      <option value="Condo">Condo</option>
+      <option value="Villa">Villa</option>
+    </select>
+    <input id="heroLocation" type="text" placeholder="City, neighborhood, or ZIP…" />
+    <select id="heroBudget">
+      <option value="">Any Budget</option>
+      <option value="500000">Up to $500K</option>
+      <option value="1000000">Up to $1M</option>
+      <option value="2000000">Up to $2M</option>
+      <option value="99999999">$2M+</option>
+    </select>
+    <button onclick="heroSearch()">&#128269; Search</button>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stat"><h2>12,400+</h2><p>Properties Listed</p></div>
+  <div class="stat"><h2>8,200+</h2><p>Happy Clients</p></div>
+  <div class="stat"><h2>340+</h2><p>Expert Agents</p></div>
+  <div class="stat"><h2>95%</h2><p>Satisfaction Rate</p></div>
+</section>
+
+<!-- LISTINGS -->
+<section id="listings">
+  <div class="section-header">
+    <h2>Featured Properties</h2>
+    <p>Hand-picked listings just for you</p>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterStatus('all',this)">All</button>
+    <button class="filter-btn" onclick="filterStatus('For Sale',this)">For Sale</button>
+    <button class="filter-btn" onclick="filterStatus('For Rent',this)">For Rent</button>
+    <select class="filter-select" id="typeFilter" onchange="applyFilters()">
+      <option value="">All Types</option>
+      <option value="House">House</option>
+      <option value="Apartment">Apartment</option>
+      <option value="Condo">Condo</option>
+      <option value="Villa">Villa</option>
+    </select>
+    <select class="filter-select" id="sortFilter" onchange="applyFilters()">
+      <option value="">Sort By</option>
+      <option value="price-asc">Price: Low → High</option>
+      <option value="price-desc">Price: High → Low</option>
+      <option value="beds-desc">Beds: Most First</option>
+    </select>
+  </div>
+  <!-- BEDS / BATHS FILTER ROW -->
+  <div class="filter-bar filter-bar-secondary" id="bedBathBar">
+    <span class="filter-label">🛏 Beds:</span>
+    <button class="filter-btn active" onclick="setBedsFilter(0,this)">Any</button>
+    <button class="filter-btn" onclick="setBedsFilter(1,this)">1+</button>
+    <button class="filter-btn" onclick="setBedsFilter(2,this)">2+</button>
+    <button class="filter-btn" onclick="setBedsFilter(3,this)">3+</button>
+    <button class="filter-btn" onclick="setBedsFilter(4,this)">4+</button>
+    <span class="filter-label" style="margin-left:16px">🚿 Baths:</span>
+    <button class="filter-btn active" onclick="setBathsFilter(0,this)">Any</button>
+    <button class="filter-btn" onclick="setBathsFilter(1,this)">1+</button>
+    <button class="filter-btn" onclick="setBathsFilter(2,this)">2+</button>
+    <button class="filter-btn" onclick="setBathsFilter(3,this)">3+</button>
+    <button class="filter-btn-clear filter-btn" id="clearBedBathBtn"
+      style="display:none" onclick="clearBedBath()">✕ Clear</button>
+  </div>  <div class="properties-grid" id="propertiesGrid"></div>
+</section>
+
+<!-- AGENTS -->
+<section class="agents" id="agents">
+  <div class="section-header" style="padding:0 0 30px;">
+    <h2>Our Top Agents</h2>
+    <p>Experienced professionals ready to help you</p>
+  </div>
+  <div class="agents-grid" id="agentsGrid"></div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter" id="newsletter">
+  <h2>Never Miss a New Listing</h2>
+  <p>Subscribe and get the latest properties delivered to your inbox.</p>
+  <div class="newsletter-form">
+    <input type="email" id="emailInput" placeholder="Enter your email address…" />
+    <button onclick="subscribe()">Subscribe</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">Estate<span>Vista</span></div>
+    <p>Your trusted partner in finding the perfect property. We connect buyers, sellers, and renters with the best real estate opportunities.</p>
+  </div>
+  <div>
+    <h3>Quick Links</h3>
+    <a href="#">Buy Property</a><br>
+    <a href="#">Rent Property</a><br>
+    <a href="#">List Property</a><br>
+    <a href="#">Mortgage Calculator</a>
+  </div>
+  <div>
+    <h3>Property Types</h3>
+    <a href="#">Houses</a><br>
+    <a href="#">Apartments</a><br>
+    <a href="#">Condos</a><br>
+    <a href="#">Villas</a>
+  </div>
+  <div>
+    <h3>Contact Us</h3>
+    <p>123 Realty Blvd<br>New York, NY 10001</p>
+    <p style="margin-top:8px;">&#128222; (800) 555-0199<br>&#128231; hello@estatevista.com</p>
+  </div>
+</footer>
+<div class="footer-bottom">&copy; 2026 EstateVista. All rights reserved.</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    <img id="modalImg" class="modal-img" src="" alt="" />
+    <div class="modal-body">
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-loc" id="modalLoc">&#128205; <span></span></div>
+      <div class="modal-features" id="modalFeatures"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-contact">
+        <button class="btn-primary" onclick="showToast('Agent contacted! They will reach out shortly.')">&#128222; Contact Agent</button>
+        <button class="btn-accent" onclick="showToast('Tour scheduled! Check your email for details.')">&#128197; Schedule Tour</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── DATA ──────────────────────────────────────────────────────────────────
+  const properties = [
+    {id:1,title:"Modern Family Home",location:"Beverly Hills, CA",price:1250000,status:"For Sale",type:"House",beds:4,baths:3,sqft:2800,isNew:true,img:"https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80",desc:"A stunning modern family home nestled in the heart of Beverly Hills. Features an open-plan living area, chef's kitchen, and a private pool with panoramic city views."},
+    {id:2,title:"Downtown Luxury Apartment",location:"Manhattan, NY",price:4500,status:"For Rent",type:"Apartment",beds:2,baths:2,sqft:1100,isNew:true,img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80",desc:"Chic high-rise apartment in the heart of Manhattan with floor-to-ceiling windows, concierge service, and breathtaking skyline views."},
+    {id:3,title:"Beachfront Villa",location:"Miami, FL",price:3800000,status:"For Sale",type:"Villa",beds:6,baths:5,sqft:6200,isNew:false,img:"https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=600&q=80",desc:"Spectacular beachfront villa with direct ocean access, infinity pool, home cinema, and a 4-car garage. The ultimate in luxury coastal living."},
+    {id:4,title:"Cozy Downtown Condo",location:"Chicago, IL",price:3200,status:"For Rent",type:"Condo",beds:1,baths:1,sqft:750,isNew:false,img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80",desc:"Stylishly renovated condo in Chicago's vibrant West Loop. Walking distance to restaurants, transit, and the Riverwalk. Perfect for young professionals."},
+    {id:5,title:"Suburban Dream House",location:"Austin, TX",price:680000,status:"For Sale",type:"House",beds:4,baths:2,sqft:2300,isNew:false,img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80",desc:"Charming 4-bedroom home in a top-rated school district. Large backyard, updated kitchen, and a 2-car garage make this the ideal family residence."},
+    {id:6,title:"Penthouse Suite",location:"Seattle, WA",price:6800,status:"For Rent",type:"Apartment",beds:3,baths:3,sqft:2100,isNew:true,img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80",desc:"Exquisite penthouse with wraparound terrace, private elevator access, gourmet kitchen, and stunning views of the Space Needle and Puget Sound."},
+    {id:7,title:"Historic Townhouse",location:"Boston, MA",price:950000,status:"For Sale",type:"House",beds:3,baths:2,sqft:1900,isNew:false,img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80",desc:"Beautifully preserved Federal-style townhouse in historic Beacon Hill. Original hardwood floors, exposed brick, and a private courtyard garden."},
+    {id:8,title:"Golf Course Condo",location:"Scottsdale, AZ",price:425000,status:"For Sale",type:"Condo",beds:2,baths:2,sqft:1400,isNew:false,img:"https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80",desc:"Resort-style condo overlooking the 9th fairway. Community amenities include multiple pools, fitness center, and clubhouse restaurant."},
+    {id:9,title:"Mountain Retreat",location:"Denver, CO",price:2800,status:"For Rent",type:"House",beds:3,baths:2,sqft:1750,isNew:true,img:"https://images.unsplash.com/photo-1449844908441-8829872d2607?w=600&q=80",desc:"Cozy mountain home with breathtaking Rocky Mountain views, a wood-burning fireplace, ski storage, and easy access to Breckenridge slopes."},
+  ];
+
+  const agents = [
+    {name:"Sarah Mitchell",title:"Senior Agent",listings:48,avatar:"https://randomuser.me/api/portraits/women/44.jpg"},
+    {name:"James Rodriguez",title:"Luxury Specialist",listings:35,avatar:"https://randomuser.me/api/portraits/men/32.jpg"},
+    {name:"Emily Chen",title:"Buyer's Advocate",listings:29,avatar:"https://randomuser.me/api/portraits/women/68.jpg"},
+    {name:"Marcus Johnson",title:"Investment Expert",listings:41,avatar:"https://randomuser.me/api/portraits/men/75.jpg"},
+  ];
+
+  // ── STATE ─────────────────────────────────────────────────────────────────
+  let activeStatus = "all";
+  let minBeds  = 0;
+  let minBaths = 0;
+  let liked = new Set();
+
+  // ── RENDER PROPERTIES ─────────────────────────────────────────────────────
+  function renderProperties(list) {
+    const grid = document.getElementById("propertiesGrid");
+    if (!list.length) {
+      grid.innerHTML = '<p class="no-results">No properties match your search. Try adjusting the filters.</p>';
+      return;
+    }
+    grid.innerHTML = list.map(p => `
+      <div class="property-card" onclick="openModal(${p.id})">
+        <div class="card-img">
+          <img src="${p.img}" alt="${p.title}" loading="lazy" />
+          <span class="badge ${p.status==='For Sale'?'badge-sale':'badge-rent'}">${p.status}</span>
+          ${p.isNew ? '<span class="badge-new">NEW</span>' : ''}
+          <button class="fav-btn ${liked.has(p.id)?'liked':''}"
+            onclick="toggleFav(event,${p.id})">${liked.has(p.id)?'♥':'♡'}</button>
+        </div>
+        <div class="card-body">
+          <div class="price">${formatPrice(p.price,p.status)}</div>
+          <div class="card-title">${p.title}</div>
+          <div class="card-location">&#128205; ${p.location}</div>
+          <div class="card-features">
+            <span class="feature">&#127968; ${p.beds} Beds</span>
+            <span class="feature">&#128703; ${p.baths} Baths</span>
+            <span class="feature">&#9632; ${p.sqft.toLocaleString()} ft²</span>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── RENDER AGENTS ─────────────────────────────────────────────────────────
+  function renderAgents() {
+    document.getElementById("agentsGrid").innerHTML = agents.map(a => `
+      <div class="agent-card">
+        <img class="agent-avatar" src="${a.avatar}" alt="${a.name}" />
+        <div class="agent-name">${a.name}</div>
+        <div class="agent-title">${a.title}</div>
+        <div class="agent-listings">${a.listings} Active Listings</div>
+      </div>`).join('');
+  }
+
+  // ── FILTERS ───────────────────────────────────────────────────────────────
+  function filterStatus(status, btn) {
+    activeStatus = status;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+
+  function setBedsFilter(n, btn) {
+    minBeds = n;
+    document.querySelectorAll('#bedBathBar .filter-btn').forEach(b => {
+      if (b.textContent.includes('Beds') || b === btn) return;
+      // only toggle within beds group (first 5 buttons after label)
+    });
+    // highlight active beds btn
+    const bedBtns = [document.querySelector('#bedBathBar .filter-btn'),
+      ...document.querySelectorAll('#bedBathBar .filter-btn')].slice(0, 5);
+    document.querySelectorAll('#bedBathBar .filter-btn:not(.filter-btn-clear)').forEach((b,i) => {
+      if (i < 5) b.classList.toggle('active', b === btn);
+    });
+    toggleClearBtn();
+    applyFilters();
+  }
+
+  function setBathsFilter(n, btn) {
+    minBaths = n;
+    document.querySelectorAll('#bedBathBar .filter-btn:not(.filter-btn-clear)').forEach((b,i) => {
+      if (i >= 5) b.classList.toggle('active', b === btn);
+    });
+    toggleClearBtn();
+    applyFilters();
+  }
+
+  function clearBedBath() {
+    minBeds = 0;
+    minBaths = 0;
+    const btns = document.querySelectorAll('#bedBathBar .filter-btn:not(.filter-btn-clear)');
+    btns.forEach((b, i) => b.classList.toggle('active', i === 0 || i === 5));
+    toggleClearBtn();
+    applyFilters();
+  }
+
+  function toggleClearBtn() {
+    document.getElementById('clearBedBathBtn').style.display =
+      (minBeds > 0 || minBaths > 0) ? 'inline-flex' : 'none';
+  }
+
+  function applyFilters() {
+    let list = [...properties];
+    if (activeStatus !== 'all') list = list.filter(p => p.status === activeStatus);
+    const type = document.getElementById('typeFilter').value;
+    if (type) list = list.filter(p => p.type === type);
+    if (minBeds)  list = list.filter(p => p.beds  >= minBeds);
+    if (minBaths) list = list.filter(p => p.baths >= minBaths);
+    const sort = document.getElementById('sortFilter').value;
+    if (sort === 'price-asc')  list.sort((a,b) => a.price - b.price);
+    if (sort === 'price-desc') list.sort((a,b) => b.price - a.price);
+    if (sort === 'beds-desc')  list.sort((a,b) => b.beds - a.beds);
+    renderProperties(list);
+  }
+
+  function heroSearch() {
+    const type = document.getElementById('heroType').value;
+    const loc  = document.getElementById('heroLocation').value.toLowerCase();
+    const budget = parseInt(document.getElementById('heroBudget').value) || Infinity;
+    let list = [...properties];
+    if (type) list = list.filter(p => p.type === type);
+    if (loc)  list = list.filter(p => p.location.toLowerCase().includes(loc));
+    list = list.filter(p => p.price <= budget || p.status === 'For Rent');
+    activeStatus = 'all';
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.filter-btn').classList.add('active');
+    document.getElementById('listings').scrollIntoView({behavior:'smooth'});
+    renderProperties(list);
+  }
+
+  // ── MODAL ─────────────────────────────────────────────────────────────────
+  function openModal(id) {
+    const p = properties.find(x => x.id === id);
+    document.getElementById('modalImg').src = p.img;
+    document.getElementById('modalImg').alt = p.title;
+    document.getElementById('modalPrice').textContent = formatPrice(p.price, p.status);
+    document.getElementById('modalTitle').textContent = p.title;
+    document.getElementById('modalLoc').querySelector('span').textContent = p.location;
+    document.getElementById('modalFeatures').innerHTML = `
+      <span class="modal-feat">&#127968; ${p.beds} Bedrooms</span>
+      <span class="modal-feat">&#128703; ${p.baths} Bathrooms</span>
+      <span class="modal-feat">&#9632; ${p.sqft.toLocaleString()} ft²</span>
+      <span class="modal-feat">&#127981; ${p.type}</span>
+      <span class="modal-feat">${p.status === 'For Sale' ? '&#128176;' : '&#128222;'} ${p.status}</span>`;
+    document.getElementById('modalDesc').textContent = p.desc;
+    document.getElementById('overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  }
+
+  // ── FAVOURITES ────────────────────────────────────────────────────────────
+  function toggleFav(e, id) {
+    e.stopPropagation();
+    if (liked.has(id)) { liked.delete(id); showToast('Removed from favourites'); }
+    else { liked.add(id); showToast('Added to favourites ♥'); }
+    applyFilters();
+  }
+
+  // ── HELPERS ───────────────────────────────────────────────────────────────
+  function formatPrice(price, status) {
+    if (status === 'For Rent') return '$' + price.toLocaleString() + '<span>/mo</span>';
+    return '$' + price.toLocaleString();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function subscribe() {
+    const email = document.getElementById('emailInput').value;
+    if (!email || !email.includes('@')) { showToast('Please enter a valid email.'); return; }
+    showToast('Subscribed! Welcome to EstateVista.');
+    document.getElementById('emailInput').value = '';
+  }
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+  renderProperties(properties);
+  renderAgents();
+</script>
+</body>
+</html>
+
